@@ -1,5 +1,3 @@
-import { ObjectUtil } from "@marco-eckstein/js-utils";
-
 import { Distance } from "./distance";
 import { SortOrder } from "./sort-order";
 import { Storable } from "./storable";
@@ -8,7 +6,8 @@ import { getVeganCategories } from "./vegan-category";
 export abstract class Query extends Storable {
     text = "";
     textAppliesToNamesOnly = false;
-    veganCategories: { [key: string]: boolean; } = ObjectUtil.toMapObject(getVeganCategories(), true);
+    veganCategories: { [key: string]: boolean; } =
+        Object.fromEntries(getVeganCategories().map(it => [it, true]));
     openAtWeekDay: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "all" = "all";
     openAtTime = "";
     openNow = false;

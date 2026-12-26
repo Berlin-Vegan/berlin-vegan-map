@@ -16,7 +16,8 @@
     "updateMode": "prefetch",
     "resources": {
       "files": [
-        "/assets/**"
+        "/assets/**",
+        "/media/**"
       ]
     }
   }]

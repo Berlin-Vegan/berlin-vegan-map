@@ -1,7 +1,8 @@
-import { Injectable } from "@angular/core";
-import { DayOfWeek } from "@marco-eckstein/js-utils";
+import { Injectable, inject } from "@angular/core";
 
+import { language } from "./language";
 import { LocalStorageService } from "./local-storage.service";
+import { DayOfWeek } from "./model/day-of-week";
 import { GastroLocation } from "./model/gastro-location";
 import { GastroQuery } from "./model/gastro-query";
 import { GastroTag } from "./model/gastro-tag";
@@ -10,10 +11,9 @@ import { ShoppingLocation } from "./model/shopping-location";
 import { ShoppingQuery } from "./model/shopping-query";
 import { ShoppingTag } from "./model/shopping-tag";
 
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class SearchService {
-
-    constructor(private readonly localStorageService: LocalStorageService) {}
+    private readonly localStorageService = inject(LocalStorageService);
 
     isResult(location: Location, query: GastroQuery | ShoppingQuery): boolean {
 
@@ -59,7 +59,7 @@ export class SearchService {
                     location.cityCode + "",
                     location.telephone ?? "",
                     location.website ?? "",
-                    location.getLocalizedComment(this.localStorageService.getLanguage()) ?? "",
+                    location.getLocalizedComment(language) ?? "",
                     location.reviewWithoutFormatting ?? "",
                 ]);
 

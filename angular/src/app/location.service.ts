@@ -1,49 +1,39 @@
 import { HttpClient } from "@angular/common/http";
-import { Inject, Injectable } from "@angular/core";
-import { NativeGastroLocation, NativeLocation, NativeShoppingLocation } from "@berlin-vegan/berlin-vegan-data-js";
-import moment from "moment";
+import { Injectable, inject } from "@angular/core";
+import { firstValueFrom } from "rxjs";
 import { environment } from "src/environments/environment";
 
 import { I18N } from "./i18n-provider";
-import { LocalStorageService } from "./local-storage.service";
+import { language } from "./language";
 import { GastroLocation } from "./model/gastro-location";
+import { NativeGastroLocation, NativeLocation, NativeShoppingLocation } from "./model/native-location";
 import { ShoppingLocation } from "./model/shopping-location";
 import { VeganCategory } from "./model/vegan-category";
 import { OpeningTimesService } from "./opening-times.service";
 
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class LocationService {
-
-    constructor(
-        @Inject(I18N) private readonly i18n: any,
-        private readonly httpClient: HttpClient,
-        private readonly openingTimesService: OpeningTimesService,
-        private readonly localStorageService: LocalStorageService,
-    ) { }
+    private readonly i18n = inject(I18N);
+    private readonly httpClient = inject(HttpClient);
+    private readonly openingTimesService = inject(OpeningTimesService);
 
     getGastroLocations(): Promise<GastroLocation[]> {
-        return this.httpClient.get(environment.gastroLocationsUrl)
-            .toPromise()
-            .then(response => response as any)
-            .then((locations: NativeGastroLocation[]) => locations.map(it => fix(it)))
-            .then((locations: NativeGastroLocation[]) => locations.map(it => this.newGastroLocation(it)));
+        return firstValueFrom(this.httpClient.get<NativeGastroLocation[]>(environment.gastroLocationsUrl))
+            .then(locations => locations.map(it => this.newGastroLocation(fix(it))));
     }
 
     getShoppingLocations(): Promise<ShoppingLocation[]> {
         if (!environment.shoppingLocationsUrl) {
             throw new Error("environment.shoppingLocationsUrl is missing.");
         }
-        return this.httpClient.get(environment.shoppingLocationsUrl)
-            .toPromise()
-            .then(response => response as any)
-            .then((locations: NativeShoppingLocation[]) => locations.map(it => fix(it)))
-            .then((locations: NativeShoppingLocation[]) => locations.map(it => this.newShoppingLocation(it)));
+        return firstValueFrom(this.httpClient.get<NativeShoppingLocation[]>(environment.shoppingLocationsUrl))
+            .then(locations => locations.map(it => this.newShoppingLocation(fix(it))));
     }
 
     private newGastroLocation(location: NativeGastroLocation) {
         return new GastroLocation(
             location.id,
-            moment(location.dateCreated),
+            location.dateCreated ? new Date(location.dateCreated) : undefined,
             location.name,
             location.street,
             location.cityCode,
@@ -84,7 +74,7 @@ export class LocationService {
     private newShoppingLocation(location: NativeShoppingLocation) {
         return new ShoppingLocation(
             location.id,
-            location.dateCreated ? moment(location.dateCreated) : undefined,
+            location.dateCreated ? new Date(location.dateCreated) : undefined,
             location.name,
             location.street,
             location.cityCode,
@@ -112,7 +102,7 @@ export class LocationService {
     }
 
     private getOpenComment(location: NativeLocation): string | undefined {
-        if (this.localStorageService.getLanguage() === "en") {
+        if (language === "en") {
             if (location.openComment && !location.openCommentEnglish) {
                 return "Please see location website for opening time details!";
             } else {
@@ -142,11 +132,14 @@ export class LocationService {
 }
 
 /**
- * Workaround for a bug: wrong property name "created"
+ * Workaround for server bugs: wrong property name "created", picture URLs with "http://"
  *
- * TODO: Remove when bug has been fixed.
+ * TODO: Remove when the bugs have been fixed.
  */
-export function fix<T extends NativeLocation>(location: T): T {
+function fix<T extends NativeLocation>(location: T): T {
     location.dateCreated = location.dateCreated ?? location.created;
+    for (const picture of location.pictures) {
+        picture.url = picture.url.replace("http://", "https://");
+    }
     return location;
 }

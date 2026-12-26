@@ -1,60 +1,60 @@
-import { Component, EventEmitter, Inject, Input, Output } from "@angular/core";
-import { Router } from "@angular/router";
+import { Component, inject, output, input } from "@angular/core";
+import { Router, RouterLinkActive, RouterLink } from "@angular/router";
 import { environment } from "src/environments/environment";
 
 import { ConfigurationService } from "../../configuration.service";
 import { I18N } from "../../i18n-provider";
+import { language } from "../../language";
 import { LocalStorageService } from "../../local-storage.service";
+import { ExternalHrefDirective } from "../../shared/external-href/external-href.directive";
+import { MatMenuTrigger, MatMenu, MatMenuItem } from "@angular/material/menu";
 
 @Component({
     selector: "app-header",
     templateUrl: "./header.component.html",
-    styleUrls: ["./header.component.scss"],
+    styleUrl: "./header.component.scss",
+    imports: [ExternalHrefDirective, MatMenuTrigger, MatMenu, MatMenuItem, RouterLinkActive, RouterLink]
 })
 export class HeaderComponent {
+    readonly i18n = inject(I18N);
+    private readonly router = inject(Router);
+    readonly localStorageService = inject(LocalStorageService);
+    private readonly configurationService = inject(ConfigurationService);
 
-    constructor(
-        @Inject(I18N) readonly i18n: any,
-        readonly router: Router,
-        readonly localStorageService: LocalStorageService,
-        readonly configurationService: ConfigurationService,
-    ) { }
+    readonly searchButtonIsDisabled = input(true);
+    readonly fullMapViewButtonIsDisabled = input(true);
+    readonly searchClick = output<void>();
+    readonly fullMapViewClick = output<void>();
 
-    @Input() searchButtonIsDisabled = true;
-    @Input() fullMapViewButtonIsDisabled = true;
-    @Output() readonly searchClick = new EventEmitter<void>();
-    @Output() readonly fullMapViewClick = new EventEmitter<void>();
-
-    readonly language = this.localStorageService.getLanguage();
+    protected readonly languages = ["de", "en"] as const;
+    protected readonly language = language;
     readonly environment = environment;
 
     readonly paths = [
-        { name: "gastro", faClass: "fas fa-utensils" },
-        { name: "shops", faClass: "fas fa-shopping-cart" },
-        { name: "settings", faClass: "fas fa-cog" },
-        { name: "about", faClass: "fas fa-info-circle" },
+        { name: "gastro" as const, faClass: "fa-solid fa-utensils" },
+        { name: "shops" as const, faClass: "fa-solid fa-cart-shopping" },
+        { name: "settings" as const, faClass: "fa-solid fa-gear" },
+        { name: "about" as const, faClass: "fa-solid fa-circle-info" },
     ].filter(it =>
         environment.shoppingLocationsUrl || it.name !== "shops"
-    ) as { name: string, faClass: string }[];
+    );
 
     readonly links = [
         {
-            name: "reportNewLocation",
-            faClass: "fas fa-edit",
+            name: "reportNewLocation" as const,
+            faClass: "fa-solid fa-pen-to-square",
             href: environment.reportNewLocationUrl
         },
         {
-            name: "googleListUrl",
-            faClass: "fas fa-map-pin",
+            name: "googleListUrl" as const,
+            faClass: "fa-solid fa-map-pin",
             href: environment.googleListUrl
         },
-    ].filter(it => !!it.href) as { name: string, faClass: string, href: string }[];
+    ].filter(it => !!it.href) as { name: "reportNewLocation" | "googleListUrl", faClass: string, href: string }[];
 
-    get pathName(): string {
-        return this.router.url.replace("/", "");
+    get pathName() {
+        return this.router.url.replace("/", "") as "gastro" | "shops" | "settings" | "about";
     }
 
-    get hasMobileSize(): boolean {
-        return this.configurationService.hasMobileSize();
-    }
+    protected readonly hasMobileSize = this.configurationService.hasMobileSize;
 }

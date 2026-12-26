@@ -1,34 +1,27 @@
-import { Inject, Injectable } from "@angular/core";
-import { NativeLocation } from "@berlin-vegan/berlin-vegan-data-js";
-import { DateUtil } from "@marco-eckstein/js-utils";
+import { Injectable, inject } from "@angular/core";
 
 import { I18N } from "./i18n-provider";
-import { I18nService } from "./i18n.service";
+import { language } from "./language";
+import { DayOfWeek } from "./model/day-of-week";
+import { NativeLocation } from "./model/native-location";
 import { OpeningTime } from "./model/opening-time";
 import { OpeningTimeInterval } from "./model/opening-time-interval";
 import { OpeningTimesCollection } from "./model/opening-times-collection";
 import { TimeInterval } from "./model/time-interval";
+import { formatTimeInterval } from "./util/i18n";
 
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class OpeningTimesService {
-
-    constructor(
-        @Inject(I18N) private readonly i18n: any,
-        private readonly i18nService: I18nService,
-    ) {}
+    private readonly i18n = inject(I18N);
 
     getOpeningTimesCollection(location: NativeLocation): OpeningTimesCollection {
+        const { otSun, otMon, otTue, otWed, otThu, otFri, otSat } = location;
         return new OpeningTimesCollection(
-        [
-            new OpeningTime(0, this.parseOpeningTimeInterval(location.otSun), this.i18nService, this.i18n),
-            new OpeningTime(1, this.parseOpeningTimeInterval(location.otMon), this.i18nService, this.i18n),
-            new OpeningTime(2, this.parseOpeningTimeInterval(location.otTue), this.i18nService, this.i18n),
-            new OpeningTime(3, this.parseOpeningTimeInterval(location.otWed), this.i18nService, this.i18n),
-            new OpeningTime(4, this.parseOpeningTimeInterval(location.otThu), this.i18nService, this.i18n),
-            new OpeningTime(5, this.parseOpeningTimeInterval(location.otFri), this.i18nService, this.i18n),
-            new OpeningTime(6, this.parseOpeningTimeInterval(location.otSat), this.i18nService, this.i18n),
-        ],
-        this.i18n);
+            [otSun, otMon, otTue, otWed, otThu, otFri, otSat].map((it, day) =>
+                new OpeningTime(day as DayOfWeek, this.parseOpeningTimeInterval(it), this.i18n)
+            ),
+            this.i18n
+        );
     }
 
     private parseOpeningTimeInterval(otString: string): OpeningTimeInterval {
@@ -37,7 +30,7 @@ export class OpeningTimesService {
 
         if (otString) {
             timeInterval = this.parseTimeInterval(otString);
-            friendly = this.i18nService.formatTimeInterval(timeInterval);
+            friendly = formatTimeInterval(timeInterval, language);
         } else {
             timeInterval = null;
             friendly = this.i18n.openingTimes.isClosed;
@@ -53,9 +46,9 @@ export class OpeningTimesService {
         return new TimeInterval(begin, end);
 
         function parseTimeAsDate(timeString: string) {
-            const time = DateUtil.parseTime(timeString);
+            const [hours, minutes = 0] = timeString.split(":").map(Number);
             const date = new Date(0);
-            date.setHours(time.hours, time.minutes);
+            date.setHours(hours % 24, minutes);
             return date;
         }
     }

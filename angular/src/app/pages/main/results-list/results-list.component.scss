@@ -1,4 +1,4 @@
-@import "variables";
+@use "variables" as *;
 
 ul {
     padding: 0;
@@ -41,6 +41,6 @@ ul {
     }
 }
 
-img, span.fa-info-circle {
+img, span.fa-circle-info {
     cursor: pointer;
 }

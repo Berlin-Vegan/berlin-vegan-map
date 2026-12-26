@@ -1,7 +1,8 @@
-<form *ngIf="query" name="searchForm">
+@let query = this.query();
+<form name="searchForm">
     <section class="searchTextContainer flex-container-wrap">
-        <app-text-clear [isTouchDevice]="configurationService.isTouchDevice">
-            <input #input
+        <app-text-clear>
+            <input
                 type="search"
                 name="text"
                 [(ngModel)]="query.text"
@@ -20,52 +21,63 @@
             />{{i18n.search.text.namesOnly}}
         </label>
     </section>
-    <section *ngIf="veganCategoryOptions.length > 0" class="flex-container-wrap">
-        <h1>{{i18n.category.header}}</h1>
-        <div class="flex-container-wrap">
-            <label *ngFor="let veganCategory of veganCategoryOptions" title="{{i18n.enums.veganCategory.verbose[veganCategory]}}">
-                <input
-                    type="checkbox"
-                    [name]="'veganCategories-' + veganCategory"
-                    [(ngModel)]="query.veganCategories[veganCategory]"
-                    (change)="onQueryChange()"
-                /><span
-                    [style.border-bottom]="'3px dotted ' + configurationService.getColor(veganCategory)"
-                >{{capitalizeFirstLetter(i18n.enums.veganCategory.concise[veganCategory])}}
-                </span>
-            </label>
-        </div>
-    </section>
+    @if (veganCategoryOptions().length > 0) {
+        <section class="flex-container-wrap">
+            <h1>{{i18n.category.header}}</h1>
+            <div class="flex-container-wrap">
+                @for (veganCategory of veganCategoryOptions(); track veganCategory) {
+                    <label title="{{i18n.enums.veganCategory.verbose[veganCategory]}}">
+                        <input
+                            type="checkbox"
+                            [name]="'veganCategories-' + veganCategory"
+                            [(ngModel)]="query.veganCategories[veganCategory]"
+                            (change)="onQueryChange()"
+                        /><span
+                            style="text-transform: capitalize;"
+                            [style.border-bottom]="'3px dotted ' + configurationService.getColor(veganCategory)"
+                        >{{i18n.enums.veganCategory.concise[veganCategory]}}
+                        </span>
+                    </label>
+                }
+            </div>
+        </section>
+    }
     <section class="flex-container-wrap">
         <h1>{{i18n.tag.header}}</h1>
         <div class="flex-container-wrap">
-            <label *ngFor="let tag of tags">
-                <input
-                    type="checkbox"
-                    [name]="'tags-' + tag"
-                    [(ngModel)]="query.tags[tag]"
-                    (change)="onQueryChange()"
-                />{{isGastro ? i18n.enums.gastroTag[tag] : i18n.enums.shoppingTag[tag]}}
-            </label>
+            @for (tag of tags(); track tag) {
+                <label>
+                    <input
+                        type="checkbox"
+                        [name]="'tags-' + tag"
+                        [(ngModel)]="query.tags[tag]"
+                        (change)="onQueryChange()"
+                    />{{tagNames[tag]}}
+                </label>
+            }
         </div>
     </section>
     <section class="features flex-container-wrap">
-        <div *ngFor="let feature of features; let even = even">
-            <label *ngIf="feature !== '_'">
-                <input
-                    type="checkbox"
-                    name="{{feature}}"
-                    [(ngModel)]="queryAsAny[feature]"
-                    (change)="onQueryChange()"
-                />{{i18n.features[feature]}}
-            </label>
-            <div style="visibility: hidden; height: 0;" aria-hidden="true">
-                <!-- For layout. Whitespace is important. -->
-                <label>
-                    <input type="checkbox"/>{{getLongestFeatureText(even)}}
-                </label>
+        @for (feature of features(); track feature) {
+            <div>
+                @if (feature !== '_') {
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="{{feature}}"
+                            [(ngModel)]="$any(query)[feature]"
+                            (change)="onQueryChange()"
+                        />{{i18n.features[feature]}}
+                    </label>
+                }
+                <div style="visibility: hidden; height: 0;" aria-hidden="true">
+                    <!-- For layout. Whitespace is important. -->
+                    <label>
+                        <input type="checkbox"/>{{longestFeatureTexts()[$index % 2]}}
+                    </label>
+                </div>
             </div>
-        </div>
+        }
     </section>
     <section class="flex-container-wrap">
         <h1>{{i18n.openingTimes.header}}</h1>
@@ -78,7 +90,9 @@
                     (change)="onQueryChange()"
                 >
                     <option value="all">{{i18n.enums.weekday.all}}</option>
-                    <option *ngFor="let i of [1, 2, 3, 4, 5, 6, 0]" value="{{i}}">{{i18n.enums.weekday[i + ""]}}</option>
+                    @for (i of weekDays; track i) {
+                        <option value="{{i}}">{{i18n.enums.weekday[i]}}</option>
+                    }
                 </select>
                 <input
                     name="openAtTime"
@@ -113,32 +127,33 @@
         </div>
     </section>
     <section>
-        <app-geolocation
-            [place]="query.distance.place"
+        <app-geolocation [place]="query.distance.place"
             (placeChange)="onPlaceChange($event)"
             (manualHighlightRequest)="manualPlaceHighlightRequest.emit()"
             (autoHighlightRequest)="autoPlaceHighlightRequest.emit()"
-        ></app-geolocation>
-        <div class="distanceContainer flex-container-wrap" *ngIf="query.distance.place">
-            <label>
+        />
+        @if (query.distance.place) {
+            <div class="distanceContainer flex-container-wrap">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="distance.enabled"
+                        [(ngModel)]="query.distance.enabled"
+                        (change)="onQueryChange()"
+                    />{{i18n.geolocation.distance}}:
+                </label>
                 <input
-                    type="checkbox"
-                    name="distance.enabled"
-                    [(ngModel)]="query.distance.enabled"
-                    (change)="onQueryChange()"
-                />{{i18n.geolocation.distance}}:
-            </label>
-            <input
-                type="range"
-                name="distance.km"
-                min="0.1"
-                max="10"
-                step="0.1"
-                [(ngModel)]="query.distance.km"
-                (input)="query.distance.enabled = true; onQueryChange()"
-                (change)="query.distance.enabled = true; onQueryChange()"
-            />
-            <span>{{query.distance.km | kilometer }}</span>
-        </div>
+                    type="range"
+                    name="distance.km"
+                    min="0.1"
+                    max="10"
+                    step="0.1"
+                    [(ngModel)]="query.distance.km"
+                    (input)="query.distance.enabled = true; onQueryChange()"
+                    (change)="query.distance.enabled = true; onQueryChange()"
+                />
+                <span>{{query.distance.km | kilometer }}</span>
+            </div>
+        }
     </section>
 </form>

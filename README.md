@@ -10,7 +10,7 @@
 
 ## Requirements
 
-* Install a recent version of Node.js
+* Install Node.js 24 (24.15 or newer) or another version listed under `engines` in `angular/package.json`
 * Change directory to `angular/`
 * For deployment to the staging/production server from Windows, you need to install a Bash
   (e.g. [Git Bash](https://gitforwindows.org/)) and [rsync](https://serverfault.com/a/872557/124321).
@@ -28,8 +28,6 @@ npm start
 ```
 
 In case your default browser does not open the app automatically, navigate to <http://localhost:4200/>.
-
-Note that for this command, IE11 is not supported. (same for other legacy browsers)
 
 ## Build
 
@@ -50,8 +48,6 @@ In order to manually test the build, run:
 ```bash
 npm run serve-build
 ```
-
-This also works for IE11.
 
 In case your default browser does not open the app automatically, navigate to <http://localhost:8000/>.
 

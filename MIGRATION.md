@@ -1,24 +1,34 @@
-# Migration Notes for Angular 18.2 Upgrade
+# Migration from Angular 9 to 22
 
-Upgraded the workspace to Angular 18.2 (CLI/build/devkit, Material/CDK, RxJS 7.8, TypeScript 5.5, tslib 2.6) and 
-refreshed npm scripts in package.json:23-69, together with the new application builder configuration, CommonJS allow 
-list, and service worker definition in angular.json:18-92.
+## What changed
 
-Replaced the removed @marco-eckstein/angular-lib-common with an internal external‑link helper: new options/ 
-directive/module live at src/app/shared/external-href/external-href-options.ts:1-47, external-href.directive.ts:1-98, 
-external-href.module.ts:1-22, and AppModule now wires it up via provideHttpClient at src/app/app.module.ts:54-104.
+* The app uses standalone components, signals, and the block control flow. `app.module.ts` is replaced by
+  `app.config.ts` and `app.routes.ts`.
+* The app runs without `zone.js`. State that changes outside of template event handlers (timers, promises,
+  Google Maps callbacks) must be a signal, otherwise the view does not update.
+* Templates are checked with `strictTemplates`.
+* ESLint replaces TSLint. Karma and Jasmine are gone, because there were no tests.
+* TypeScript stays on 6.0, because Angular 22 does not support TypeScript 7.
 
-Modernised tooling by dropping TSLint, introducing project-wide ESLint config (eslint.config.js:1-52), 
-updating Karma coverage setup (karma.conf.js:1-37), and aligning TypeScript targets & 
-shared type aliases (tsconfig.json:3- 33, src/tsconfig.app.json:1-15, src/tsconfig.spec.json:1-19, src/types.d.ts:1-2); 
-.browserslistrc:1-14 now reflects supported evergreen browsers.
+## Replaced dependencies
 
-Runtime fixes for stricter compilation: switched Moment to default imports (src/app/location.service.ts:4, src/app/ 
-model/location.ts:2), added HAMMER tweaks and optional markers (src/app/hammer-provider.ts:1-25, src/app/pages/main/ 
-google-map/google-map.component.ts:50-90), and cleaned up legacy directives and globals (src/app/pages/main/info-box/ 
-info-box.component.ts:19-22, src/app/app.component.ts:7-60, src/main.ts:1-28).
+| Removed | Replacement |
+| --- | --- |
+| `@kolkov/ngx-gallery` | `PictureGalleryComponent` with [PhotoSwipe](https://photoswipe.com/) for the full view |
+| `hammerjs`, `hammer-timejs` | `SwipeDirective` (Angular 22 has no `HammerModule`) |
+| `moment` | `Date` |
+| `@marco-eckstein/js-utils` | `src/app/util/` |
+| `@marco-eckstein/angular-lib-common` | `ExternalHrefDirective` |
+| `@berlin-vegan/berlin-vegan-data-js` | `src/app/model/native-location.ts` (only types were used) |
+| `@marco-eckstein/lighthouse-ignore` | `lighthouse` with `lighthouse.config.mjs` |
+| Font Awesome 5 from a CDN | `@fortawesome/fontawesome-free` |
+| `env-cmd` and `.env` | not needed, the build works with current OpenSSL versions |
 
-Heads-up: @kolkov/ngx-gallery still carries outdated peer requirements; it installs via legacy peer deps but should 
-be exercised carefully in the upgraded app. If further hardening is needed, consider migrating to a maintained gallery 
-alternative.
+`npm run lighthouse` now writes `lighthouse-report.html`. It does not compare scores with a baseline anymore.
 
+## Open points
+
+Google recommends replacing these APIs, but has not announced an end date:
+
+* `google.maps.Marker` by `AdvancedMarkerElement`. This needs a map ID from the Google Cloud console.
+* `google.maps.places.Autocomplete` by `PlaceAutocompleteElement`.

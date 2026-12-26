@@ -1,7 +1,9 @@
-<app-header></app-header>
+<app-header />
 <main>
     <h1>{{i18n.settings.heading}}</h1>
-    <p *ngIf="!isLocalStorageAvailable" class="warning">{{i18n.settings.noLocalStorageWarning}}</p>
+    @if (!isLocalStorageAvailable) {
+        <p class="warning">{{i18n.settings.noLocalStorageWarning}}</p>
+    }
     <form name="settingsForm" (change)="onSettingsChange()">
         <label>
             <input

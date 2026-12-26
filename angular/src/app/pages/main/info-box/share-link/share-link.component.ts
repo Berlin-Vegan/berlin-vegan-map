@@ -1,32 +1,32 @@
-import { Component, ElementRef, Input, ViewChild, } from "@angular/core";
-import { MatMenuTrigger } from "@angular/material/menu";
+import { Component, ElementRef, viewChild, input } from "@angular/core";
+import { MatMenuTrigger, MatMenu, MatMenuItem } from "@angular/material/menu";
 
 // TODO: Move to library
 @Component({
     selector: "app-share-link",
     templateUrl: "./share-link.component.html",
-    styleUrls: ["./share-link.component.scss"]
+    styleUrl: "./share-link.component.scss",
+    imports: [MatMenuTrigger, MatMenu, MatMenuItem]
 })
 export class ShareLinkComponent {
+    readonly title = input.required<string>();
+    readonly header = input.required<string>();
+    readonly url = input.required<string>();
+    readonly clipboardTitle = input.required<string>();
 
-    @Input() title: string;
-    @Input() header: string;
-    @Input() url: string;
-    @Input() clipboardTitle: string;
-
-    @ViewChild(MatMenuTrigger) matMenuTrigger: MatMenuTrigger;
-    @ViewChild("input") input: ElementRef;
+    readonly matMenuTrigger = viewChild.required(MatMenuTrigger);
+    readonly input = viewChild.required<ElementRef>("input");
 
     onMatButtonClick() {
-        this.input.nativeElement.select();
+        this.input().nativeElement.select();
     }
 
     onClipboardClick() {
-        this.input.nativeElement.select();
+        this.input().nativeElement.select();
         const success = document.execCommand("copy");
         if (!success) {
             alert("Could not copy text to clipboard.");
         }
-        this.matMenuTrigger.closeMenu();
+        this.matMenuTrigger().closeMenu();
     }
 }

@@ -15,7 +15,7 @@
       },
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": {
               "base": "dist",
@@ -23,9 +23,6 @@
             },
             "index": "src/index.html",
             "tsConfig": "src/tsconfig.app.json",
-            "polyfills": [
-              "src/polyfills.ts"
-            ],
             "stylePreprocessorOptions": {
               "includePaths": [
                 "src/styles"
@@ -36,23 +33,14 @@
               "src/manifest.json"
             ],
             "styles": [
-              {
-                "input": "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
-              },
+              "@fortawesome/fontawesome-free/css/fontawesome.css",
+              "@fortawesome/fontawesome-free/css/solid.css",
+              "@fortawesome/fontawesome-free/css/regular.css",
+              "@fortawesome/fontawesome-free/css/brands.css",
+              "photoswipe/style.css",
               "src/styles/styles.scss"
             ],
-            "scripts": [],
-            "extractLicenses": false,
-            "sourceMap": true,
-            "optimization": false,
-            "namedChunks": true,
-            "browser": "src/main.ts",
-            "allowedCommonJsDependencies": [
-              "hammer-timejs",
-              "hammerjs",
-              "@marco-eckstein/js-utils",
-              "moment"
-            ]
+            "browser": "src/main.ts"
           },
           "configurations": {
             "production": {
@@ -74,14 +62,9 @@
                   "minify": true,
                   "inlineCritical": true
                 },
-                "fonts": {
-                  "inline": false
-                }
+                "fonts": false
               },
               "outputHashing": "all",
-              "sourceMap": false,
-              "namedChunks": false,
-              "extractLicenses": true,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -89,46 +72,26 @@
                 }
               ],
               "serviceWorker": "ngsw-config.json"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
-          "defaultConfiguration": ""
+          "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "buildTarget": "berlin-vegan-map:build"
-          },
+          "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
               "buildTarget": "berlin-vegan-map:build:production"
+            },
+            "development": {
+              "buildTarget": "berlin-vegan-map:build:development"
             }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "buildTarget": "berlin-vegan-map:build"
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "src/test.ts",
-            "karmaConfig": "karma.conf.js",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "src/tsconfig.spec.json",
-            "scripts": [],
-            "styles": [
-              {
-                "input": "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
-              },
-              "src/styles/styles.scss"
-            ],
-            "assets": [
-              "src/assets",
-              "src/manifest.json"
-            ]
-          }
+          },
+          "defaultConfiguration": "development"
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

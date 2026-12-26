@@ -1,10 +1,12 @@
-import { DayOfWeek, OpeningTimesUtil } from "@marco-eckstein/js-utils";
+import { I18n } from "../i18n-provider";
+import { isOpen } from "../util/opening-times";
 
+import { DayOfWeek } from "./day-of-week";
 import { OpeningTime } from "./opening-time";
 
 export class OpeningTimesCollection {
 
-    constructor(public readonly openingTimes: OpeningTime[], private readonly i18n: any) {}
+    constructor(public readonly openingTimes: OpeningTime[], private readonly i18n: I18n) {}
 
     getTodayFriendly(): string {
         const otIntervalToday = this.openingTimes[new Date().getDay()].interval;
@@ -39,7 +41,7 @@ export class OpeningTimesCollection {
     }
 
     isOpen(weekDay: DayOfWeek, time?: Date): boolean {
-        return OpeningTimesUtil.isOpen(
+        return isOpen(
             this.openingTimes.map(it => it.interval.timeInterval),
             weekDay,
             time

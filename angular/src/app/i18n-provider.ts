@@ -1,9 +1,7 @@
 import { InjectionToken } from "@angular/core";
-import { I18nUtil } from "@marco-eckstein/js-utils";
 
-import { Language } from "./model/language";
-
-declare var global_language: Language;
+import { language } from "./language";
+import { Translated, translate } from "./util/i18n";
 
 const i18n = {
     enums: {
@@ -335,6 +333,40 @@ const i18n = {
         en: "Opening hours info",
         de: "Info zu Öffnungszeiten",
     },
+    gallery: {
+        open: {
+            en: "Open full view",
+            de: "Vollansicht öffnen",
+        },
+        close: {
+            en: "Close",
+            de: "Schließen",
+        },
+        zoom: {
+            en: "Zoom",
+            de: "Vergrößern",
+        },
+        download: {
+            en: "Download",
+            de: "Herunterladen",
+        },
+        previous: {
+            en: "Previous picture",
+            de: "Vorheriges Bild",
+        },
+        next: {
+            en: "Next picture",
+            de: "Nächstes Bild",
+        },
+        show: {
+            en: "Show picture",
+            de: "Bild anzeigen:",
+        },
+        error: {
+            en: "The picture cannot be loaded.",
+            de: "Das Bild kann nicht geladen werden.",
+        },
+    },
     infoBox: {
         distance: {
             en: "Distance",
@@ -491,6 +523,9 @@ const i18n = {
     },
 };
 
-export const I18N = new InjectionToken<any>("i18n");
-const getTransformedI18n = () => I18nUtil.transform(i18n, global_language);
-export const I18nProvider = { provide: I18N, useFactory: getTransformedI18n };
+export type I18n = Translated<typeof i18n>;
+
+export const I18N = new InjectionToken<I18n>("i18n", {
+    providedIn: "root",
+    factory: () => translate(i18n, language),
+});

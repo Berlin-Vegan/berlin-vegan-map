@@ -1,28 +1,15 @@
-import { enableProdMode } from "@angular/core";
-import { platformBrowserDynamic } from "@angular/platform-browser-dynamic";
+import { bootstrapApplication } from "@angular/platform-browser";
 
-import { AppModule } from "./app/app.module";
-import { environment } from "./environments/environment";
+import { AppComponent } from "./app/app.component";
+import { appConfig } from "./app/app.config";
+import { loadGoogleMaps } from "./app/google-maps-loader";
+import { language } from "./app/language";
 
-declare const google: unknown;
-
-const interval = setInterval(
-    () => {
-        if (typeof google === "object") {
-
-            if (environment.production) {
-                enableProdMode();
-            }
-
-            platformBrowserDynamic().bootstrapModule(AppModule, {
-                // See https://github.com/angular/angular-cli/issues/10859
-                // TODO: Check later if we still need this:
-                preserveWhitespaces: true
-            })
-            .catch(err => console.log(err));
-
-            clearInterval(interval);
-        }
-    },
-    20
-);
+if (location.hostname !== "localhost" && location.protocol === "http:") {
+    location.replace(location.href.replace("http:", "https:"));
+} else {
+    document.documentElement.lang = language;
+    loadGoogleMaps()
+        .then(() => bootstrapApplication(AppComponent, appConfig))
+        .catch(error => console.error(error));
+}

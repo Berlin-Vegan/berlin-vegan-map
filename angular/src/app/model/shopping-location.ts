@@ -1,5 +1,3 @@
-import { Moment } from "moment";
-
 import { Location } from "./location";
 import { OpeningTimesCollection } from "./opening-times-collection";
 import { Picture } from "./picture";
@@ -10,7 +8,7 @@ import { YesNoUnknown } from "./yes-no-unknown";
 export class ShoppingLocation extends Location {
     constructor(
         id: string,
-        dateCreated: Moment | undefined,
+        dateCreated: Date | undefined,
         name: string,
         street: string,
         cityCode: number,

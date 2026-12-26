@@ -3,8 +3,6 @@ import { Environment } from "./environment-type-def";
 export const environmentDefault: Environment = {
     production: false,
     geoLocation: {
-        timeoutMillis: 5000,
-        firefoxWorkaroundTimeoutMillis: 8000,
         updateMillis: 5000
     },
     gastroLocationsUrl: "assets/GastroLocations.json",

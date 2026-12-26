@@ -1,18 +1,18 @@
-import { Component, EventEmitter, Inject, Input, Output } from "@angular/core";
+import { Component, inject, input, model } from "@angular/core";
 
 import { I18N } from "../../../i18n-provider";
 import { SortOrder } from "../../../model/sort-order";
+import { FormsModule } from "@angular/forms";
 
 @Component({
     selector: "app-sort",
     templateUrl: "./sort.component.html",
+    imports: [FormsModule]
 })
 export class SortComponent {
+    readonly i18n = inject(I18N);
 
-    constructor(@Inject(I18N) readonly i18n: any) { }
-
-    @Input() isDistanceEnabled: boolean;
-    @Input() sortOrder: SortOrder = "name";
-    @Output() readonly sortOrderChange = new EventEmitter<SortOrder>();
+    readonly isDistanceEnabled = input.required<boolean>();
+    readonly sortOrder = model.required<SortOrder>();
     id = Math.random().toString();
 }
