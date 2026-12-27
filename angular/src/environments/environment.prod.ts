@@ -9,6 +9,7 @@ export const environment: Environment = {
         firefoxWorkaroundTimeoutMillis: 16000,
         updateMillis: 20000
     },
-    gastroLocationsUrl: "https://www.berlin-vegan.de/app/data/GastroLocations.json",
-    shoppingLocationsUrl: "https://www.berlin-vegan.de/app/data/ShoppingLocations.json",
+    // Without a host, so that the same build works on the test server and on the real site.
+    gastroLocationsUrl: "/app/data/GastroLocations.json",
+    shoppingLocationsUrl: "/app/data/ShoppingLocations.json",
 };
