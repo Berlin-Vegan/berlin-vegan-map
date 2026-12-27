@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+    branches: [master, ng]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: angular
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The build puts the last version tag into the app.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: angular/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build -- --base-href=/map/
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run e2e

@@ -55,6 +55,22 @@ This also works for IE11.
 
 In case your default browser does not open the app automatically, navigate to <http://localhost:8000/>.
 
+## Browser tests
+
+The tests in `angular/e2e/` open the production build in a browser. They answer the requests for the
+data and for Google Maps themselves, so they need no network.
+
+```bash
+npx playwright install chromium # once
+npm run build -- --base-href=/map/
+npm run e2e
+```
+
+## Data
+
+The production build loads `/app/data/GastroLocations.json` and `/app/data/ShoppingLocations.json` from
+the host it runs on.
+
 ## Build and Deploy
 
 ### Staging
