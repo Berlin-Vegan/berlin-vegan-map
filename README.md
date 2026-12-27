@@ -12,8 +12,6 @@
 
 * Install a recent version of Node.js
 * Change directory to `angular/`
-* For deployment to the staging/production server from Windows, you need to install a Bash
-  (e.g. [Git Bash](https://gitforwindows.org/)) and [rsync](https://serverfault.com/a/872557/124321).
 
 ## Installation
 
@@ -71,19 +69,24 @@ npm run e2e
 The production build loads `/app/data/GastroLocations.json` and `/app/data/ShoppingLocations.json` from
 the host it runs on.
 
-## Build and Deploy
+## Deployment
 
-### Staging
+A push to branch `ng` deploys to the new server, after the linter, the build and the browser tests
+have passed. The CI copies exactly the files that it tested (`angular/deploy.sh`). Its SSH key can
+write to the directory of the map and do nothing else.
 
-```bash
-sh deploy.sh
-```
+The job is skipped until the repository has these settings:
 
-### Production
+| Setting | Kind | Content |
+| --- | --- | --- |
+| `MAP_DEPLOY_HOST` | repository variable | name of the server |
+| `MAP_DEPLOY_KNOWN_HOSTS` | repository variable | public host key of the server, from `ssh-keyscan`, compared with the key on the server |
+| `MAP_DEPLOY_SSH_KEY` | secret of the environment `server` | private key, the public half is in the server's inventory |
 
-```bash
-sh deploy.sh production
-```
+Limit the environment `server` to branch `ng`, so that no other branch can use the key.
+
+To go back to an older version, revert the commit and push. Ansible sets up the server and its
+account, in a repository of its own.
 
 ## Usage with other cities
 

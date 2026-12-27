@@ -1,38 +1,35 @@
-#!/bin/bash
+#!/usr/bin/env bash
+#
+# Copies the finished build from dist/ to the server. The CI runs this after the
+# tests (.github/workflows/test.yml).
+#
+#   MAP_DEPLOY_TARGET=map-deploy@server.example ./deploy.sh
+#
+# The server decides where the files go: its SSH key can only write to the map's
+# directory, so the path here is relative to that.
 
-if [ -z "$1" ]; then
-    MODE="staging"
-else
-    MODE=$1
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+: "${MAP_DEPLOY_TARGET:?set it to user@host}"
+
+# --delete-after below removes what the build does not contain, so never copy an
+# empty or half-finished one.
+for file in index.html ngsw.json ngsw-worker.js; do
+    if [ ! -s "dist/${file}" ]; then
+        echo "ERROR: dist/${file} is missing, build first" >&2
+        exit 1
+    fi
+done
+if ! grep -q '<base href="/map/"' dist/index.html; then
+    echo "ERROR: dist/ was not built with --base-href=/map/" >&2
+    exit 1
 fi
 
-if [ $MODE = "production" ]; then
-    BASE_HREF="/map/"
-    HTACCESS_FILE="htaccess/htaccess-map"
-elif [ $MODE = "staging" ]; then
-    BASE_HREF="/map2/"
-    HTACCESS_FILE="htaccess/htaccess-map2"
-else
-    echo "Illegal argument"
-    exit -1
-fi
-
-npm run lint
-# Setting MSYS2_ARG_CONV_EXCL is necessary for Git Bash (on Windows).
-# See https://stackoverflow.com/questions/50662064/
-MSYS2_ARG_CONV_EXCL="--base-href" npm run build -- --base-href=$BASE_HREF
-
-cp $HTACCESS_FILE dist/.htaccess
-
-DEPLOY_DIR="/var/www/berlin-vegan-wp"$BASE_HREF
-SERVER="deploy@berlin-vegan.de"
-
-if command -v rsync &> /dev/null; then # if rsync is available
-    # The .json files are only needed for development.
-    rsync -avz --exclude=dist/assets/*.json dist/ $SERVER:$DEPLOY_DIR
-else
-    echo "You must install rsync. If you use Windows, see https://serverfault.com/a/872557/124321."
-    exit -1
-fi
-
-npm run lighthouse -- https://www.berlin-vegan.de$BASE_HREF
+# --delay-updates puts all new files in place at the end, so that visitors do not
+# get a new page whose scripts are still on their way. --checksum leaves files alone
+# whose content is the same, so browsers do not load them again after a deployment.
+rsync --recursive --checksum --perms --chmod=D755,F644 --compress \
+    --delay-updates --delete-after --stats \
+    dist/ "${MAP_DEPLOY_TARGET}:/"

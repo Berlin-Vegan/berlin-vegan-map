@@ -1,4 +1,4 @@
-name: Test
+name: Test and deploy
 
 on:
   push:
@@ -29,3 +29,45 @@ jobs:
       - run: npm run build -- --base-href=/map/
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
+      # The deployment copies exactly the files that were tested.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/ng'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: angular/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # Branch ng goes to the new server. master takes over when that server becomes the
+  # real one. Without the variable MAP_DEPLOY_HOST there is no server yet, and the
+  # job is skipped.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ng' && vars.MAP_DEPLOY_HOST != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Holds the SSH key. Its settings allow only the deploying branch.
+    environment: server
+    # One after the other, and never stop one half way.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: angular/dist
+      - name: Copy the map to the server
+        env:
+          MAP_DEPLOY_TARGET: map-deploy@${{ vars.MAP_DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.MAP_DEPLOY_SSH_KEY }}
+          # The server's public host key, as in a known_hosts file. Without it the
+          # job would hand the map to whoever answers at that address.
+          KNOWN_HOSTS: ${{ vars.MAP_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 0700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/map-deploy)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          export RSYNC_RSH="ssh -i $HOME/.ssh/map-deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          angular/deploy.sh
