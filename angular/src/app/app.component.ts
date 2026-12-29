@@ -1,24 +1,26 @@
 import { PlatformLocation } from "@angular/common";
-import { Component } from "@angular/core";
-import { NavigationEnd, Router } from "@angular/router";
+import { Component, inject } from "@angular/core";
+import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from "rxjs/operators";
 import { environment } from "src/environments/environment";
 
-import { LocalStorageService } from "./local-storage.service";
+import { language } from "./language";
 
-declare var gtag: any;
+type GtagFunction = (command: string, targetId: string, params?: Record<string, unknown>) => void;
+
+declare const gtag: GtagFunction | undefined;
 
 @Component({
     selector: "app-root",
-    template: `<router-outlet></router-outlet>`,
+    template: `<router-outlet />`,
+    imports: [RouterOutlet],
 })
 export class AppComponent {
 
-    constructor(
-        router: Router,
-        platformLocation: PlatformLocation,
-        localStorageService: LocalStorageService
-    ) {
+    constructor() {
+        const router = inject(Router);
+        const platformLocation = inject(PlatformLocation);
+
         const trackingIds = environment.googleAnalyticsTrackingIds;
         const standalone = window.matchMedia("(display-mode: standalone)").matches
             || (window.navigator as any).standalone === true; // Safari
@@ -44,14 +46,14 @@ export class AppComponent {
             window.addEventListener("beforeinstallprompt", () => {
                 gtag("event", "beforeinstallprompt", {
                     "send_to": trackingIds.map,
-                    "appLanguage": localStorageService.getLanguage(),
+                    "appLanguage": language,
                     "standalone": standalone + ""
                 });
             });
             window.addEventListener("appinstalled", () => {
                 gtag("event", "appinstalled", {
                     "send_to": trackingIds.map,
-                    "appLanguage": localStorageService.getLanguage(),
+                    "appLanguage": language,
                     "standalone": standalone + ""
                 });
             });
@@ -72,7 +74,7 @@ export class AppComponent {
                     gtag("event", "page_view", {
                         "send_to": trackingIds.map,
                         "page_path": url,
-                        "appLanguage": localStorageService.getLanguage(),
+                        "appLanguage": language,
                         "standalone": standalone + ""
                     });
                 }

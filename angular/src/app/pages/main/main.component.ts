@@ -1,125 +1,114 @@
-import { Component, ElementRef, Inject, OnInit, ViewChild } from "@angular/core";
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
-import { NavigatorUtil } from "@marco-eckstein/js-utils";
+import { switchMap } from "rxjs/operators";
 
 import { ConfigurationService } from "../../configuration.service";
 import { I18N } from "../../i18n-provider";
+import { language } from "../../language";
 import { LocalStorageService } from "../../local-storage.service";
 import { LocationService } from "../../location.service";
-import { GastroLocation } from "../../model/gastro-location";
 import { GastroQuery } from "../../model/gastro-query";
 import { Location } from "../../model/location";
 import { Place } from "../../model/place";
-import { ShoppingLocation } from "../../model/shopping-location";
 import { ShoppingQuery } from "../../model/shopping-query";
 import { SearchService } from "../../search.service";
+import { isPhoneOrTablet } from "../../util/browser";
 
 import { GoogleMapComponent } from "./google-map/google-map.component";
 import { ResultsListComponent } from "./results-list/results-list.component";
 import { SearchComponent } from "./search/search.component";
-
-let module_firstConstruction = true;
-let module_fullMapView: boolean;
+import { HeaderComponent } from "../../shared-components/header/header.component";
+import { SwipeDirective } from "../../shared/swipe/swipe.directive";
+import { SortComponent } from "./sort/sort.component";
+import { StatisticsComponent } from "./statistics/statistics.component";
+import { InfoBoxComponent } from "./info-box/info-box.component";
 
 @Component({
     selector: "app-main",
     templateUrl: "./main.component.html",
-    styleUrls: ["./main.component.scss"],
+    styleUrl: "./main.component.scss",
+    imports: [HeaderComponent, SwipeDirective, SearchComponent, SortComponent, StatisticsComponent, ResultsListComponent, GoogleMapComponent, InfoBoxComponent]
 })
-export class MainComponent implements OnInit {
+export class MainComponent {
+    readonly i18n = inject(I18N);
+    private readonly route = inject(ActivatedRoute);
+    private readonly locationService = inject(LocationService);
+    private readonly searchService = inject(SearchService);
+    private readonly configurationService = inject(ConfigurationService);
+    private readonly localStorageService = inject(LocalStorageService);
+    private readonly injector = inject(Injector);
 
-    constructor(
-        @Inject(I18N) readonly i18n: any,
-        private readonly route: ActivatedRoute,
-        private readonly locationService: LocationService,
-        private readonly searchService: SearchService,
-        private readonly configurationService: ConfigurationService,
-        private readonly localStorageService: LocalStorageService,
-    ) {
-        if (module_firstConstruction) {
-            this.fullMapView = this.hasMobileSize;
-        }
-        module_firstConstruction = false;
-    }
+    private readonly resultsListComponent = viewChild(ResultsListComponent);
+    private readonly googleMapComponent = viewChild.required(GoogleMapComponent);
+    private readonly preSearchDiv = viewChild.required<ElementRef<HTMLElement>>("preSearchDiv");
 
-    @ViewChild(SearchComponent) searchComponent: SearchComponent;
-    @ViewChild(ResultsListComponent) resultsListComponent: ResultsListComponent;
-    @ViewChild(GoogleMapComponent) googleMapComponent: GoogleMapComponent;
-    @ViewChild("preSearchDiv") preSearchDiv: ElementRef;
-
-    allLocations: Location[] = [];
-    filteredLocations: Location[] = [];
-    query: GastroQuery | ShoppingQuery;
-    isGastro: boolean | undefined;
-    selectedLocation: Location | null = null;
-
-    get fullMapView(): boolean { return module_fullMapView; }
-    set fullMapView(fullMapView: boolean) { module_fullMapView = fullMapView; }
-
-    get isInfoBoxVisible(): boolean {
-        return !!this.selectedLocation;
-    }
-
-    ngOnInit() {
-        this.route
-            .url
-            .subscribe(url => {
-                const path = url[0].path;
-                if (path === "gastro" || path === "shops") {
-                    this.init(path);
-                } else {
-                    throw new Error("Unexpected path: " + path);
-                }
-            });
-    }
-
-    init(path: "gastro" | "shops") {
-        this.isGastro = (path === "gastro");
-        const locationPromise: Promise<(GastroLocation | ShoppingLocation)[]> =
-            this.isGastro ?
-                this.locationService.getGastroLocations()
-                :
-                this.locationService.getShoppingLocations();
-        locationPromise
-            .then(locations => {
-                this.allLocations = locations;
-                this.query = this.getInitialQuery();
-                this.googleMapComponent.init(locations);
-                this.updateFilteredLocations();
-                if (this.query.distance.place) {
-                    this.googleMapComponent.selectCoordinates();
-                }
-            });
-    }
-
-    private getInitialQuery(): GastroQuery | ShoppingQuery {
-        const initialQuery = this.localStorageService.settings.rememberLastQuery ?
-            (this.isGastro ? this.localStorageService.gastroQuery : this.localStorageService.shoppingQuery)
+    protected readonly allLocations = signal<Location[]>([]);
+    /** The query gets modified in place, so each set() counts as a change. */
+    protected readonly query = signal<GastroQuery | ShoppingQuery | undefined>(undefined, { equal: () => false });
+    protected readonly filteredLocations = computed(() => {
+        const query = this.query();
+        return query ?
+            this.allLocations()
+                .filter(it => this.searchService.isResult(it, query))
+                .sort(this.getSortFunction(query))
             :
-            (this.isGastro ? new GastroQuery() : new ShoppingQuery());
-        if (!initialQuery.storedAt && NavigatorUtil.isPhoneOrTablet()) {
+            [];
+    });
+    protected readonly selectedLocation = signal<Location | null>(null);
+    protected readonly fullMapView = this.configurationService.fullMapView;
+    private readonly hasMobileSize = this.configurationService.hasMobileSize;
+
+    constructor() {
+        // Results that arrive after the user has left the page are dropped.
+        this.route.url
+            .pipe(switchMap(url => this.load(url[0].path)), takeUntilDestroyed())
+            .subscribe(({ locations, query }) => {
+                this.allLocations.set(locations);
+                this.query.set(query);
+                if (query.distance.place) {
+                    this.googleMapComponent().selectCoordinates();
+                }
+            });
+    }
+
+    private async load(path: string) {
+        const isGastro = path === "gastro";
+        const locations: Location[] = await (isGastro ?
+            this.locationService.getGastroLocations()
+            :
+            this.locationService.getShoppingLocations());
+        return { locations, query: this.getInitialQuery(isGastro) };
+    }
+
+    private getInitialQuery(isGastro: boolean): GastroQuery | ShoppingQuery {
+        const initialQuery = this.localStorageService.settings.rememberLastQuery ?
+            (isGastro ? this.localStorageService.gastroQuery : this.localStorageService.shoppingQuery)
+            :
+            (isGastro ? new GastroQuery() : new ShoppingQuery());
+        if (!initialQuery.storedAt && isPhoneOrTablet()) {
             initialQuery.distance.place = new Place({ isCurrent: true });
             initialQuery.sortOrder = "distance";
         }
         return initialQuery;
     }
 
-    onSwipeleft() {
-        if (this.hasMobileSize && !this.fullMapView) {
-            this.enableFullMapView();
+    onSwipeLeft() {
+        if (this.hasMobileSize()) {
+            this.fullMapView.set(true);
         }
     }
 
-    onSwiperight() {
-        if (this.hasMobileSize && this.fullMapView) {
-            this.fullMapView = false;
+    onSwipeRight() {
+        if (this.hasMobileSize()) {
+            this.fullMapView.set(false);
         }
     }
 
-    onQueryChange() {
-        this.updateFilteredLocations();
+    onQueryChange(query: GastroQuery | ShoppingQuery) {
+        this.query.set(query);
         if (this.localStorageService.settings.rememberLastQuery) {
-            if (this.query instanceof GastroQuery) {
+            if (query instanceof GastroQuery) {
                 this.localStorageService.saveGastroQuery();
             } else {
                 this.localStorageService.saveShoppingQuery();
@@ -127,75 +116,54 @@ export class MainComponent implements OnInit {
         }
     }
 
-    updateFilteredLocations() {
-        this.filteredLocations =
-            this.allLocations
-                .filter(it => this.searchService.isResult(it, this.query))
-                .sort(this.getSortFunction());
-    }
-
     onLocationSelectInResultsList(location: Location, center: boolean) {
-        if (this.hasMobileSize) {
-            this.enableFullMapView();
+        if (this.hasMobileSize()) {
+            this.fullMapView.set(true);
         }
-        this.googleMapComponent.selectLocation(location, center);
-        this.selectedLocation = location;
+        this.googleMapComponent().selectLocation(location, center);
+        this.selectedLocation.set(location);
     }
 
-    onLocationCenterInInfoBox() {
-        this.googleMapComponent.selectLocation(this.selectedLocation, true);
+    onLocationCenterInInfoBox(location: Location) {
+        this.googleMapComponent().selectLocation(location, true);
     }
 
-    onLocationSelectInGoogleMap(location: Location | null) {
-        if (location) {
-            this.resultsListComponent.makeVisible(location);
-        }
-        this.selectedLocation = location;
+    onLocationSelectInGoogleMap(location: Location) {
+        this.resultsListComponent()?.makeVisible(location);
+        this.selectedLocation.set(location);
     }
 
     scrollSearchIntoView() {
-        if (this.fullMapView) {
-            this.fullMapView = false;
-        }
-        setTimeout(() => { this.preSearchDiv.nativeElement.scrollIntoView(); }, 0);
+        this.fullMapView.set(false);
+        afterNextRender(() => this.preSearchDiv().nativeElement.scrollIntoView(), { injector: this.injector });
     }
 
     enableFullMapView() {
-        this.fullMapView = true;
-        this.googleMapComponent.resize();
-    }
-
-    private getSortFunction(): (a: any, b: any) => number {
-        switch (this.query.sortOrder) {
-            case "name":
-                return (locationA, locationB) =>
-                    locationA.name.localeCompare(locationB.name, this.localStorageService.getLanguage());
-            case "distance":
-                return (locationA, locationB) =>
-                    this.getDistanceToCoordinates(locationA) - this.getDistanceToCoordinates(locationB);
-            default:
-                throw new Error("Unexpected value for SortOrder: " + this.query.sortOrder);
-        }
-    }
-
-    private getDistanceToCoordinates(location: Location) {
-        const place = this.query.distance.place;
-        return place?.coordinates ? location.getDistanceToCoordinatesInKm(place.coordinates) : 1;
+        this.fullMapView.set(true);
     }
 
     onPlaceHighlightRequest(manual: boolean) {
-        if (manual && this.hasMobileSize) {
-            this.enableFullMapView();
+        if (manual && this.hasMobileSize()) {
+            this.fullMapView.set(true);
         }
-        this.selectedLocation = null;
-        this.googleMapComponent.selectCoordinates();
+        this.selectedLocation.set(null);
+        this.googleMapComponent().selectCoordinates();
     }
 
     onInfoBoxClose() {
-        this.selectedLocation = null;
+        this.selectedLocation.set(null);
     }
 
-    private get hasMobileSize(): boolean {
-        return this.configurationService.hasMobileSize();
+    private getSortFunction(query: GastroQuery | ShoppingQuery): (a: Location, b: Location) => number {
+        const coordinates = query.distance.place?.coordinates;
+        switch (query.sortOrder) {
+            case "name":
+                return (a, b) => a.name.localeCompare(b.name, language);
+            case "distance":
+                return (a, b) => coordinates ?
+                    a.getDistanceToCoordinatesInKm(coordinates) - b.getDistanceToCoordinatesInKm(coordinates)
+                    :
+                    0;
+        }
     }
 }

@@ -20,67 +20,68 @@
                 [title]="i18n.header.searchButtonTitle"
                 [attr.aria-label]="i18n.header.searchButtonTitle"
                 (click)="searchClick.emit()"
-                [disabled]="searchButtonIsDisabled"
+                [disabled]="searchButtonIsDisabled()"
             >
-                <span class="fas fa-search" aria-hidden="true"></span>
+                <span class="fa-solid fa-magnifying-glass" aria-hidden="true"></span>
             </button>
             <button
                 [title]="i18n.header.fullMapViewbuttonTitle"
                 [attr.aria-label]="i18n.header.fullMapViewbuttonTitle"
                 (click)="fullMapViewClick.emit()"
-                [disabled]="fullMapViewButtonIsDisabled"
+                [disabled]="fullMapViewButtonIsDisabled()"
             >
-                <span class="far fa-map" aria-hidden="true"></span>
+                <span class="fa-regular fa-map" aria-hidden="true"></span>
             </button>
         </div>
         <div class="col-2">
-            <div *ngIf="hasMobileSize">
-                <a
-                    class="menu-button"
-                    mat-button
-                    [matMenuTriggerFor]="menu"
-                    href=""
-                    (click)="$event.preventDefault()"
-                    role="button"
-                    [attr.aria-label]="i18n.header.menu"
-                >
-                    <span class="fas fa-bars" aria-hidden="true"></span>
-                    <span class="active-link" aria-hidden="true">{{i18n.header[pathName]}}</span>
-                </a>
-                <mat-menu #menu="matMenu">
-                    <a *ngFor="let path of paths" mat-menu-item routerLink="/{{path.name}}" routerLinkActive="active-link"
-                    ><span [class]="path.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[path.name]}}</a>
-                    <a *ngFor="let link of links" mat-menu-item [href]="link.href"
-                    ><span [class]="link.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[link.name]}}</a>
-                </mat-menu>
-            </div>
-            <ul *ngIf="!hasMobileSize">
-                <li *ngFor="let path of paths">
+            @if (hasMobileSize()) {
+                <div>
+                    <a
+                        class="menu-button"
+                        [matMenuTriggerFor]="menu"
+                        href=""
+                        (click)="$event.preventDefault()"
+                        role="button"
+                        [attr.aria-label]="i18n.header.menu"
+                    >
+                        <span class="fa-solid fa-bars" aria-hidden="true"></span>
+                        <span class="active-link" aria-hidden="true">{{i18n.header[pathName]}}</span>
+                    </a>
+                    <mat-menu #menu="matMenu">
+                        @for (path of paths; track path) {
+                            <a mat-menu-item routerLink="/{{path.name}}" routerLinkActive="active-link"
+                            ><span [class]="path.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[path.name]}}</a>
+                        }
+                        @for (link of links; track link) {
+                            <a mat-menu-item [href]="link.href"
+                            ><span [class]="link.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[link.name]}}</a>
+                        }
+                    </mat-menu>
+                </div>
+            } @else {
+                <!-- No whitespace between the list items -->
+                <ul>@for (path of paths; track path) {<li>
                     <a routerLink="/{{path.name}}" routerLinkActive="active-link"
                     ><span [class]="path.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[path.name]}}</a>
-                </li><li *ngFor="let link of links"><!-- No space between lis -->
+                </li>}@for (link of links; track link) {<li>
                     <a [href]="link.href"
                     ><span [class]="link.faClass" aria-hidden="true">&nbsp;</span>{{i18n.header[link.name]}}</a>
-                </li>
-            </ul>
+                </li>}</ul>
+            }
         </div>
         <ul class="col-3">
-            <li>
-                <span *ngIf="language === 'de'" class="selectedLanguage">{{i18n.header.language.de}}</span>
-                <a
-                    *ngIf="language !== 'de'"
-                    href=""
-                    (click)="$event.preventDefault(); localStorageService.setLanguage('de')"
-                >{{i18n.header.language.de}}</a>
-            </li>
-            <li>
-                <span *ngIf="language === 'en'" class="selectedLanguage">{{i18n.header.language.en}}</span>
-                <a
-                    *ngIf="language !== 'en'"
-                    href=""
-                    (click)="$event.preventDefault(); localStorageService.setLanguage('en')"
-                >{{i18n.header.language.en}}</a>
-            </li>
+            @for (it of languages; track it) {
+                <li>
+                    @if (it === language) {
+                        <span class="selectedLanguage">{{i18n.header.language[it]}}</span>
+                    } @else {
+                        <a
+                            href=""
+                            (click)="$event.preventDefault(); localStorageService.setLanguage(it)"
+                        >{{i18n.header.language[it]}}</a>
+                    }
+                </li>
+            }
         </ul>
     </nav>
 </header>

@@ -1,7 +1,7 @@
-import { DayOfWeek } from "@marco-eckstein/js-utils";
+import { I18n } from "../i18n-provider";
+import { language } from "../language";
 
-import { I18nService } from "../i18n.service";
-
+import { DayOfWeek } from "./day-of-week";
 import { OpeningTimeInterval } from "./opening-time-interval";
 
 export class OpeningTime {
@@ -14,12 +14,11 @@ export class OpeningTime {
     constructor(
         dayIndex: DayOfWeek,
         interval: OpeningTimeInterval,
-        i18nService: I18nService,
-        i18n: any,
+        i18n: I18n,
     ) {
         this.dayIndex = dayIndex;
-        this.friendlyDay = i18n.enums.weekday[dayIndex + ""];
-        this.friendlyDayShort = i18nService.abbreviateWeekDay(this.friendlyDay);
+        this.friendlyDay = i18n.enums.weekday[dayIndex];
+        this.friendlyDayShort = this.friendlyDay.substring(0, language === "en" ? 3 : 2);
         this.interval = interval;
     }
 }

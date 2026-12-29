@@ -1,26 +1,20 @@
-import { Injectable } from "@angular/core";
+import { Injectable, signal } from "@angular/core";
 
 import { VeganCategory } from "./model/vegan-category";
 
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class ConfigurationService {
 
-    // Keep these in sync with styles/variables.scss!
-    private readonly mediaQueries = {
-        "min-width-1": "all and (min-width: 568px)",
-        "is-touch-device": "(pointer: coarse),"
-            + "(-moz-touch-enabled),"
-            + "screen and (max-width: 480px) and (orientation: portrait),"
-            + "screen and (max-width: 640px) and (orientation: landscape)",
-    };
-    readonly minWidths = [568, 655, 740, 1080, 1210, 1380, 1600, 1915];
+    // Keep this in sync with $min-width-1 in styles/_variables.scss!
+    private readonly mobileSizeQuery = window.matchMedia("not all and (min-width: 568px)");
+    private readonly _hasMobileSize = signal(this.mobileSizeQuery.matches);
+    readonly hasMobileSize = this._hasMobileSize.asReadonly();
 
-    hasMobileSize(): boolean {
-        return !window.matchMedia(this.mediaQueries["min-width-1"]).matches;
-    }
+    /** Whether the main page shows only the map. Survives navigation between pages. */
+    readonly fullMapView = signal(this._hasMobileSize());
 
-    isTouchDevice = () => {
-        return window.matchMedia(this.mediaQueries["is-touch-device"]).matches;
+    constructor() {
+        this.mobileSizeQuery.addEventListener("change", event => this._hasMobileSize.set(event.matches));
     }
 
     getColor(veganCategory: VeganCategory): string {
@@ -37,14 +31,10 @@ export class ConfigurationService {
     }
 
     getIconUrl(veganCategory: VeganCategory): string {
-        return this.getIconUrlByColor(this.getColor(veganCategory));
+        return new URL(`assets/images/bv-pin-${this.getColor(veganCategory)}.png`, document.baseURI).href;
     }
 
     getIconUrlForCoordinates(): string {
-        return this.getIconUrlByColor("blue");
-    }
-
-    private getIconUrlByColor(colorString: string): string {
-        return new URL(`assets/images/bv-pin-${colorString}.png`, document.baseURI).href;
+        return "https://maps.google.com/mapfiles/ms/icons/blue-dot.png";
     }
 }

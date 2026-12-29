@@ -1,0 +1,30 @@
+@let count = pictures().length;
+<div class="current">
+    <button type="button" class="picture" [attr.aria-label]="i18n.open" (click)="openFullView()">
+        <img [src]="pictures()[index()].url" alt=""/>
+    </button>
+    @if (count > 1) {
+        <button type="button" class="arrow previous"
+            [attr.aria-label]="i18n.previous"
+            [disabled]="index() === 0"
+            (click)="index.set(index() - 1)"
+        ><span class="fa-solid fa-circle-arrow-left" aria-hidden="true"></span></button>
+        <button type="button" class="arrow next"
+            [attr.aria-label]="i18n.next"
+            [disabled]="index() === count - 1"
+            (click)="index.set(index() + 1)"
+        ><span class="fa-solid fa-circle-arrow-right" aria-hidden="true"></span></button>
+    }
+</div>
+@if (count > 1) {
+    <div #thumbnails class="thumbnails">
+        @for (picture of pictures(); track picture.url) {
+            <button type="button" class="picture"
+                [class.active]="$index === index()"
+                [attr.aria-label]="i18n.show + ' ' + ($index + 1)"
+                [attr.aria-current]="$index === index()"
+                (click)="index.set($index)"
+            ><img [src]="picture.url" alt="" loading="lazy"/></button>
+        }
+    </div>
+}

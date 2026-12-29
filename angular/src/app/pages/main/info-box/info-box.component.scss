@@ -1,4 +1,4 @@
-@import "variables";
+@use "variables" as *;
 
 .outer, .content-column, .close-column {
     padding: 6px;
@@ -12,6 +12,7 @@
 .content-column {
     width: 100%;
     overflow-y: auto;
+    touch-action: pan-y; // Not inherited from appSwipe on the host, because this element scrolls itself.
 }
 
 header {
@@ -46,7 +47,7 @@ header {
     flex-direction: column;
 
     @media #{$min-width-4} {
-        flex-direction: row; // Keep this in sync with code.
+        flex-direction: row; // Keep this in sync with picture-gallery.component.scss.
 
         > div:nth-of-type(1) {
             flex: 60;
@@ -67,7 +68,7 @@ header {
     }
 }
 
-p {
+p, .pictures {
     margin-top: 0.75em;
     margin-bottom: 0.75em;
 }

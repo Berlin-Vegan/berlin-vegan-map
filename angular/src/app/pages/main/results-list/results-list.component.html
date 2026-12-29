@@ -1,50 +1,54 @@
 <ul>
-    <li *ngFor="let location of locations" id="{{location.id}}">
-        <div class="locationHeadingContainer flex-container-nowrap">
-            <div>
-                <h1>
-                    <a
+    @for (location of locations(); track location) {
+        <li id="{{location.id}}">
+            <div class="locationHeadingContainer flex-container-nowrap">
+                <div>
+                    <h1>
+                        <a
+                            title="{{i18n.showOnMap}}"
+                            href=""
+                            role="button"
+                            (click)="$event.preventDefault(); onLocationClick(location)"
+                        >{{location.name}}</a>
+                    </h1>
+                    <app-new-indicator [location]="location" />
+                </div>
+                <div>
+                    <img
                         title="{{i18n.showOnMap}}"
-                        href=""
+                        src="{{configurationService.getIconUrl(location.veganCategory)}}"
+                        style="height: 25px; width: auto; position:relative; bottom: -6px;"
                         role="button"
-                        (click)="$event.preventDefault(); onLocationClick(location)"
-                    >{{location.name}}</a>
-                </h1>
-                <app-new-indicator [location]="location"></app-new-indicator>
+                        (click)="onLocationClick(location)"
+                        alt=""
+                    />
+                </div>
             </div>
             <div>
-                <img
-                    title="{{i18n.showOnMap}}"
-                    src="{{configurationService.getIconUrl(location.veganCategory)}}"
-                    style="height: 25px; width: auto; position:relative; bottom: -6px;"
-                    role="button"
-                    (click)="onLocationClick(location)"
-                    alt=""
-                />
+                <span>{{location.tagsFriendly}}</span>
+                <span title="{{i18n.enums.veganCategory.verbose[location.veganCategory]}}">
+                    ({{i18n.enums.veganCategory.concise[location.veganCategory]}})
+                </span>
             </div>
-        </div>
-        <div>
-            <span>{{location.tagsFriendly}}</span>
-            <span title="{{i18n.enums.veganCategory.verbose[location.veganCategory]}}">
-                ({{i18n.enums.veganCategory.concise[location.veganCategory]}})
-            </span>
-        </div>
-        <div class="addressWithDistanceContainer flex-container-nowrap">
-            <div>{{location.address}}</div>
-            <div *ngIf="coordinates">{{ location.getDistanceToCoordinatesInKm(coordinates) | kilometer }}</div>
-        </div>
-        <div>
-            <span>{{location.openingTimes.getTodayFriendly()}}</span>
-            <!-- TODO: Re-consider following elements: -->
-            <a
-                href=""
-                role="button"
-                [title]="location.localizedOpenComment"
-                [attr.aria-label]="i18n.openingHoursInfo"
-                [hidden]="!location.localizedOpenComment"
-                (click)="$event.preventDefault(); expandOpenComments.set(location, !expandOpenComments.get(location));"
-            ><span class="fas fa-info-circle" aria-hidden="true"></span></a>
-            <span [hidden]="!expandOpenComments.get(location)">{{location.localizedOpenComment}}</span>
-        </div>
-    </li>
+            <div class="addressWithDistanceContainer flex-container-nowrap">
+                <div>{{location.address}}</div>
+                @if (coordinates(); as coordinates) {
+                    <div>{{ location.getDistanceToCoordinatesInKm(coordinates) | kilometer }}</div>
+                }
+            </div>
+            <div>
+                <span>{{location.openingTimes.getTodayFriendly()}}</span>
+                <!-- TODO: Re-consider following elements: -->
+                <a
+                    href=""
+                    role="button"
+                    [title]="location.localizedOpenComment"
+                    [attr.aria-label]="i18n.openingHoursInfo"
+                    [hidden]="!location.localizedOpenComment"
+                    (click)="$event.preventDefault(); expandOpenComments.set(location, !expandOpenComments.get(location));"
+                ><span class="fa-solid fa-circle-info" aria-hidden="true"></span></a>
+                <span [hidden]="!expandOpenComments.get(location)">{{location.localizedOpenComment}}</span>
+            </div>
+        </li>
+    }
 </ul>

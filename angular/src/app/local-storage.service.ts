@@ -7,9 +7,7 @@ import { Language } from "./model/language";
 import { Settings } from "./model/settings";
 import { ShoppingQuery } from "./model/shopping-query";
 
-declare var global_language: Language;
-
-@Injectable()
+@Injectable({ providedIn: "root" })
 export class LocalStorageService {
 
     private _settings: Settings | null = null;
@@ -83,10 +81,6 @@ export class LocalStorageService {
         } else {
             location.search = "?lang=" + language;
         }
-    }
-
-    getLanguage(): Language {
-        return global_language;
     }
 }
 

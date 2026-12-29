@@ -1,34 +1,24 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "module": "esnext",
-    "moduleResolution": "node",
+    "paths": {
+      "src/*": ["./src/*"]
+    },
+    "module": "preserve",
+    "target": "ES2022",
+    "isolatedModules": true,
     "importHelpers": true,
     "experimentalDecorators": true,
-    "target": "es2015",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ],
-    "downlevelIteration": true,
-    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "strict": true,
     "strictPropertyInitialization": false
   },
   "angularCompilerOptions": {
-    // See https://github.com/angular/angular-cli/issues/10859
-    // TODO: Check later if we still need this:
     "preserveWhitespaces": true,
-    "fullTemplateTypeCheck": true, // TODO: Remove when this has become the default.
-    "strictInjectionParameters": true // TODO: Remove when this has become the default.
-  },
+    "strictInjectionParameters": true,
+    "strictTemplates": true
+  }
 }

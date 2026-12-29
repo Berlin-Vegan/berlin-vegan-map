@@ -1,7 +1,7 @@
-import { BrowserUtil } from "@marco-eckstein/js-utils";
+import { getBasePath } from "./util/browser";
 
-const baseURI = BrowserUtil.getRelativeBaseURI();
-const prefix = (baseURI ? baseURI + ":" : "") + "berlin-vegan-map.";
+const basePath = getBasePath();
+const prefix = (basePath ? basePath + ":" : "") + "berlin-vegan-map.";
 
 export const keys = {
     settings: prefix + "settings",

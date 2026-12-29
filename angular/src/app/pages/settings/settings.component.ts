@@ -1,30 +1,23 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, inject } from "@angular/core";
 
 import { I18N } from "../../i18n-provider";
 import { isLocalStorageAvailable } from "../../local-storage-wrapper";
 import { LocalStorageService } from "../../local-storage.service";
 import { Settings } from "../../model/settings";
+import { HeaderComponent } from "../../shared-components/header/header.component";
+import { FormsModule } from "@angular/forms";
 
 @Component({
     selector: "app-settings",
     templateUrl: "./settings.component.html",
+    imports: [HeaderComponent, FormsModule]
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent {
+    readonly i18n = inject(I18N);
+    readonly localStorageService = inject(LocalStorageService);
 
-    constructor(
-        @Inject(I18N) readonly i18n: any,
-        readonly localStorageService: LocalStorageService,
-    ) { }
-
-    private lastValidMonthsNew: number;
-
-    ngOnInit() {
-        this.lastValidMonthsNew = this.localStorageService.settings.monthsNew;
-    }
-
-    get isLocalStorageAvailable(): boolean {
-        return isLocalStorageAvailable();
-    }
+    readonly isLocalStorageAvailable = isLocalStorageAvailable();
+    private lastValidMonthsNew = this.localStorageService.settings.monthsNew;
 
     onSettingsChange() {
         if (this.isMonthsNewValid) {

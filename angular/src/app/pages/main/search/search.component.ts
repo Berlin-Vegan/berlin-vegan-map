@@ -1,48 +1,50 @@
-import { Component, EventEmitter, Inject, Input, Output } from "@angular/core";
-import { VeganCategory } from "src/app/model/vegan-category";
+import { Component, computed, inject, input, output } from "@angular/core";
 
 import { environment } from "../../../../environments/environment";
 import { ConfigurationService } from "../../../configuration.service";
-import { I18N } from "../../../i18n-provider";
+import { I18N, I18n } from "../../../i18n-provider";
 import { GastroQuery } from "../../../model/gastro-query";
 import { GastroTag, getGastroTags } from "../../../model/gastro-tag";
 import { Place } from "../../../model/place";
 import { ShoppingQuery } from "../../../model/shopping-query";
 import { getShoppingTags, ShoppingTag } from "../../../model/shopping-tag";
+import { FormsModule } from "@angular/forms";
+import { TextClearComponent } from "../../../shared-components/text-clear/text-clear.component";
+import { GeolocationComponent } from "./geolocation/geolocation.component";
+import { KilometerPipe } from "../kilometer.pipe";
 
 @Component({
     selector: "app-search",
     templateUrl: "./search.component.html",
-    styleUrls: ["./search.component.scss"],
+    styleUrl: "./search.component.scss",
+    imports: [FormsModule, TextClearComponent, GeolocationComponent, KilometerPipe]
 })
 export class SearchComponent {
+    readonly i18n = inject(I18N);
+    readonly configurationService = inject(ConfigurationService);
 
-    constructor(
-        @Inject(I18N) readonly i18n: any,
-        readonly configurationService: ConfigurationService,
-    ) { }
+    /** Gets modified in place, queryChange just notifies about it. */
+    readonly query = input.required<GastroQuery | ShoppingQuery>();
+    readonly queryChange = output<void>();
+    readonly manualPlaceHighlightRequest = output<void>();
+    readonly autoPlaceHighlightRequest = output<void>();
 
-    @Input() query: GastroQuery | ShoppingQuery;
-    @Output() readonly queryChange = new EventEmitter<GastroQuery | ShoppingQuery>();
-    @Output() readonly manualPlaceHighlightRequest = new EventEmitter<void>();
-    @Output() readonly autoPlaceHighlightRequest = new EventEmitter<void>();
+    protected readonly weekDays = [1, 2, 3, 4, 5, 6, 0] as const;
 
-    get veganCategoryOptions(): VeganCategory[] {
-        return this.isGastro ?
-            environment.gastroVeganCategoryOptions : environment.shoppingVeganCategoryOptions;
-    }
+    readonly isGastro = computed(() => this.query() instanceof GastroQuery);
 
-    get tags(): (GastroTag | ShoppingTag)[] {
-        return this.query instanceof GastroQuery ? getGastroTags() : getShoppingTags();
-    }
+    readonly veganCategoryOptions = computed(() =>
+        this.isGastro() ? environment.gastroVeganCategoryOptions : environment.shoppingVeganCategoryOptions
+    );
 
-    // In template, there is no instanceof.
-    get isGastro(): boolean {
-        return this.query instanceof GastroQuery;
-    }
+    protected readonly tagNames: Record<GastroTag | ShoppingTag, string> = { ...this.i18n.enums.gastroTag, ...this.i18n.enums.shoppingTag };
 
-    get features(): string[] {
-        return this.isGastro ? [
+    readonly tags = computed<(GastroTag | ShoppingTag)[]>(() =>
+        this.isGastro() ? getGastroTags() : getShoppingTags()
+    );
+
+    readonly features = computed<(keyof I18n["features"] | "_")[]>(() =>
+        this.isGastro() ? [
             "isNew",
             "_", // Note this.
             "organic",
@@ -56,33 +58,33 @@ export class SearchComponent {
             "delivery",
             "catering",
             "wlan",
-            "review"
+            "review",
         ] : [
-                // "isNew", // Not supported by the server yet.
-                "organic",
-                "handicappedAccessible",
-                "review"
-            ];
-    }
+            // "isNew", // Not supported by the server yet.
+            "organic",
+            "handicappedAccessible",
+            "review",
+        ]
+    );
 
-    // Note that due to variable-width fonts, this method cannot guarantee that the returned text is
-    // the one that actually displays with maximum width.
-    getLongestFeatureText(even: boolean): string {
-        return this.features
-            .filter((_, index) => (even && index % 2 === 0) || (!even && index % 2 !== 0))
-            .map(it => this.i18n.features[it] as string)
-            .sort((a, b) => b.length - a.length)[0];
-    }
-
-    get queryAsAny(): any { return this.query; }
+    // The longest text of each of the two columns. Note that due to variable-width fonts, this is
+    // not guaranteed to be the one that actually displays with maximum width.
+    readonly longestFeatureTexts = computed(() =>
+        [0, 1].map(column =>
+            this.features()
+                .filter((_, index) => index % 2 === column)
+                .map(it => it === "_" ? "" : this.i18n.features[it])
+                .sort((a, b) => b.length - a.length)[0]
+        )
+    );
 
     onQueryChange() {
-        this.queryChange.emit(this.query);
+        this.queryChange.emit();
     }
 
     onPlaceChange(place: Place | null) {
-        this.query.distance.place = place;
-        this.queryChange.emit(this.query);
+        this.query().distance.place = place;
+        this.queryChange.emit();
     }
 
     onQueryTextKeyPress(event: KeyboardEvent) {
@@ -90,10 +92,5 @@ export class SearchComponent {
             event.preventDefault();
             (document.activeElement as HTMLElement).blur();
         }
-    }
-
-    // TODO: Move to library
-    capitalizeFirstLetter(s: string) {
-        return s.charAt(0).toUpperCase() + s.slice(1);
     }
 }

@@ -1,0 +1,74 @@
+@use "variables" as *;
+
+$gap: 3px;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: $gap;
+    height: 40vh;
+
+    @media #{$min-width-4} {
+        height: 29.5vh;
+    }
+}
+
+button {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.current {
+    position: relative;
+    flex: 3;
+    min-height: 0;
+}
+
+.picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.arrow {
+    position: absolute;
+    top: calc(50% - 0.5em);
+    font-size: 1.6em;
+    line-height: 1;
+    color: white;
+    filter: drop-shadow(0 0 2px black);
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+}
+
+.previous { left: 0.3em; }
+.next { right: 0.3em; }
+
+.thumbnails {
+    display: flex;
+    flex: 1;
+    gap: $gap;
+    min-height: 0;
+    overflow-x: auto;
+
+    .picture {
+        flex: 0 0 calc((100% - 3 * #{$gap}) / 4);
+        opacity: 0.7;
+
+        &.active, &:hover {
+            opacity: 1;
+        }
+    }
+}

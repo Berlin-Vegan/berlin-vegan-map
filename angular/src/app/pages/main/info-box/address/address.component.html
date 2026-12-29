@@ -1,37 +1,39 @@
-<a mat-button [matMenuTriggerFor]="menu" href="" (click)="$event.preventDefault()" role="button"
->{{location.address}}</a>
+<a [matMenuTriggerFor]="menu" href="" (click)="$event.preventDefault()" role="button"
+>{{location().address}}</a>
 <mat-menu #menu="matMenu">
 
-    <a mat-menu-item href="{{googleMapsSearchUrl}}">
-        <span class="fas fa-map-marker-alt" aria-hidden="true"></span>&nbsp;&nbsp;
+    <a mat-menu-item href="{{googleMapsSearchUrl()}}">
+        <span class="fa-solid fa-location-dot" aria-hidden="true"></span>&nbsp;&nbsp;
         {{i18n.address.locationInGoogleMaps}}
     </a>
 
-    <a *ngIf="googleMapsDirectionsUrl; else noGoogleMapsDirections"
-        mat-menu-item
-        href="{{googleMapsDirectionsUrl}}"
-    >
-        <span class="fas fa-route" aria-hidden="true"></span>&nbsp;&nbsp;
-        {{i18n.address.directionsInGoogleMaps}}
-    </a>
-    <ng-template #noGoogleMapsDirections>
+    @if (googleMapsDirectionsUrl()) {
+        <a
+            mat-menu-item
+            href="{{googleMapsDirectionsUrl()}}"
+        >
+            <span class="fa-solid fa-route" aria-hidden="true"></span>&nbsp;&nbsp;
+            {{i18n.address.directionsInGoogleMaps}}
+        </a>
+    } @else {
         <span mat-menu-item disabled class="unavailable">
-            <span class="fas fa-route" aria-hidden="true"></span>&nbsp;&nbsp;
+            <span class="fa-solid fa-route" aria-hidden="true"></span>&nbsp;&nbsp;
             {{i18n.address.directionsInGoogleMaps}} ({{i18n.address.geolocationRequired}})
         </span>
-    </ng-template>
+    }
 
-    <a *ngIf="bvgDirectionsUrl; else noBvgDirections"
-        mat-menu-item
-        href="{{bvgDirectionsUrl}}"
-    >
-        <span class="fas fa-subway" aria-hidden="true"></span>&nbsp;&nbsp;
-        {{i18n.address.publicTransport}}
-    </a>
-    <ng-template #noBvgDirections>
+    @if (bvgDirectionsUrl()) {
+        <a
+            mat-menu-item
+            href="{{bvgDirectionsUrl()}}"
+        >
+            <span class="fa-solid fa-train-subway" aria-hidden="true"></span>&nbsp;&nbsp;
+            {{i18n.address.publicTransport}}
+        </a>
+    } @else {
         <span mat-menu-item disabled class="unavailable">
-            <span class="fas fa-subway" aria-hidden="true"></span>&nbsp;&nbsp;
+            <span class="fa-solid fa-train-subway" aria-hidden="true"></span>&nbsp;&nbsp;
             {{i18n.address.publicTransport}} ({{i18n.address.geolocationRequired}})
         </span>
-    </ng-template>
+    }
 </mat-menu>

@@ -3,8 +3,6 @@ import { VeganCategory } from "src/app/model/vegan-category";
 export interface Environment {
     readonly production: boolean;
     readonly geoLocation: {
-        readonly timeoutMillis: number
-        readonly firefoxWorkaroundTimeoutMillis: number
         readonly updateMillis: number
     };
     readonly gastroLocationsUrl: string;

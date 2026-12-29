@@ -1,4 +1,4 @@
-@import "variables";
+@use "variables" as *;
 
 .imgContainer {
     flex: 1;
@@ -113,7 +113,7 @@ nav {
     display: none;
 
     @media #{$min-width-1} {
-      display: inline; /* initial is more elegant, but does not work in IE11. */
+      display: inline;
     }
 }
 

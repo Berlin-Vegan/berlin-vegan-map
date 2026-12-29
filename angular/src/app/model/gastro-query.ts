@@ -1,10 +1,9 @@
-import { ObjectUtil } from "@marco-eckstein/js-utils";
-
 import { getGastroTags } from "./gastro-tag";
 import { Query } from "./query";
 
 export class GastroQuery extends Query {
-    tags: { [key: string]: boolean; } = ObjectUtil.toMapObject(getGastroTags(), true);
+    tags: { [key: string]: boolean; } =
+        Object.fromEntries(getGastroTags().map(it => [it, true]));
     glutenFree = false;
     breakfast = false;
     brunch = false;

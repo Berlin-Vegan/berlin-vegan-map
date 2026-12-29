@@ -1,5 +1,3 @@
-import { Moment } from "moment";
-
 import { GastroTag } from "./gastro-tag";
 import { Location } from "./location";
 import { OpeningTimesCollection } from "./opening-times-collection";
@@ -10,7 +8,7 @@ import { YesNoUnknown } from "./yes-no-unknown";
 export class GastroLocation extends Location {
     constructor(
         id: string,
-        dateCreated: Moment,
+        dateCreated: Date | undefined,
         name: string,
         street: string,
         cityCode: number,

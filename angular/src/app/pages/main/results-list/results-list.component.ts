@@ -1,41 +1,36 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from "@angular/core";
-import { BrowserUtil } from "@marco-eckstein/js-utils";
+import { Component, inject, input, output } from "@angular/core";
 
 import { ConfigurationService } from "../../../configuration.service";
 import { I18N } from "../../../i18n-provider";
 import { LocalStorageService } from "../../../local-storage.service";
 import { Location } from "../../../model/location";
+import { isElementVisible } from "../../../util/browser";
+import { Coordinates } from "../../../model/coordinates";
+import { NewIndicatorComponent } from "../../../shared-components/new-indicator/new-indicator.component";
+import { KilometerPipe } from "../kilometer.pipe";
 
 @Component({
     selector: "app-results-list",
     templateUrl: "./results-list.component.html",
-    styleUrls: ["./results-list.component.scss"],
+    styleUrl: "./results-list.component.scss",
+    imports: [NewIndicatorComponent, KilometerPipe]
 })
-export class ResultsListComponent implements OnInit {
+export class ResultsListComponent {
+    readonly i18n = inject(I18N);
+    readonly configurationService = inject(ConfigurationService);
+    private readonly localStorageService = inject(LocalStorageService);
 
-    constructor(
-        @Inject(I18N) readonly i18n: any,
-        readonly configurationService: ConfigurationService,
-        private readonly localStorageService: LocalStorageService,
-    ) { }
-
-    @Input() locations: Location[];
-    @Input() coordinates: Coordinates | undefined;
-    @Output() readonly locationSelect = new EventEmitter<Location>();
-    @Output() readonly locationCenter = new EventEmitter<Location>();
+    readonly locations = input.required<Location[]>();
+    readonly coordinates = input<Coordinates>();
+    readonly locationSelect = output<Location>();
+    readonly locationCenter = output<Location>();
 
     readonly expandOpenComments = new Map<Location, boolean>();
 
-    ngOnInit() {
-        for (const location of this.locations) {
-            this.expandOpenComments.set(location, false);
-        }
-    }
-
     makeVisible(location: Location) {
-        const locationElement = document.getElementById(location.id)!; // TODO
+        const locationElement = document.getElementById(location.id); // null if filtered out
 
-        if (!BrowserUtil.isElementVisible(locationElement)) {
+        if (locationElement && !isElementVisible(locationElement)) {
             locationElement.scrollIntoView();
         }
     }

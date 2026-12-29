@@ -25,13 +25,13 @@
 !.vscode/extensions.json
 
 # misc
+/.angular
 /.sass-cache
 /connect.lock
-/coverage
+/lighthouse-report.html
 /libpeerconnection.log
 npm-debug.log
 yarn-error.log
-testem.log
 /typings
 
 # System Files

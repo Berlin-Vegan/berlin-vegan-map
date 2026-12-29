@@ -5,8 +5,6 @@ export const environment: Environment = {
     ...environmentDefault,
     production: true,
     geoLocation: {
-        timeoutMillis: 15000,
-        firefoxWorkaroundTimeoutMillis: 16000,
         updateMillis: 20000
     },
     gastroLocationsUrl: "https://www.berlin-vegan.de/app/data/GastroLocations.json",

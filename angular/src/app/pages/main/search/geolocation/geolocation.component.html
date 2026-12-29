@@ -1,34 +1,37 @@
-<div *ngIf="isGeolocationSupported">
-    <div class="flex-container-wrap">
-        <div>
-            <label>
-                <input
-                    type="checkbox"
-                    name="checkbox"
-                    [(ngModel)]="isChecked"
-                    (change)="onCheckboxChange()"
-                /><span
-                    *ngIf="!place"
-                >{{i18n.geolocation.header}}:
-                </span><a
-                    *ngIf="place"
-                    href="#"
-                    (click)="$event.preventDefault(); manualHighlightRequest.emit()"
-                >{{i18n.geolocation.header}}:
-                </a>
-            </label>
-            <span *ngIf="isDetecting">{{i18n.geolocation.latest}}</span>
-            <button *ngIf="!isDetecting" (click)="detectPlace()">{{i18n.geolocation.detectButton}}</button>
-        </div>
-        <app-place-select
-            [placeholder]="i18n.geolocation.placeSelectPlaceholder"
-            [place]="place"
-            (placeChange)="onPlaceChange($event)"
-        ></app-place-select>
-    </div>
+@if (isGeolocationSupported) {
     <div>
-        <span *ngIf="info === i18n.geolocation.detecting" class="fas fa-spinner fa-spin" aria-hidden="true"></span>
-        <span>{{info}}</span>
-        <span class="error">{{error}}</span>
+        <div class="flex-container-wrap">
+            <div>
+                <label>
+                    <input
+                        type="checkbox"
+                        name="checkbox"
+                        [(ngModel)]="isChecked"
+                        [ngModelOptions]="{ standalone: true }"
+                        (change)="onCheckboxChange()"
+                    />@if (place()) {<a
+                        href="#"
+                        (click)="$event.preventDefault(); manualHighlightRequest.emit()"
+                    >{{i18n.geolocation.header}}:</a>} @else {<span>{{i18n.geolocation.header}}:</span>}
+                </label>
+                @if (isDetecting()) {
+                    <span>{{i18n.geolocation.latest}}</span>
+                } @else {
+                    <button type="button" (click)="detectPlace()">{{i18n.geolocation.detectButton}}</button>
+                }
+            </div>
+            <app-place-select
+                [placeholder]="i18n.geolocation.placeSelectPlaceholder"
+                [place]="place()"
+                (placeChange)="onPlaceChange($event)"
+            />
+        </div>
+        <div>
+            @if (isWaiting()) {
+                <span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span>
+                <span>{{i18n.geolocation.detecting}}</span>
+            }
+            <span class="error">{{error()}}</span>
+        </div>
     </div>
-</div>
+}

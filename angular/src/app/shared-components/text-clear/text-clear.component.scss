@@ -1,34 +1,28 @@
-div {
+:host {
     position: relative;
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
+}
 
-    button {
-        position: absolute;
-        background-color: transparent;
-        border: none;
-        margin-top: -1px;
-        margin-right: 2px;
+:host ::ng-deep input {
+    flex: 1;
+    min-width: 0;
+    padding-right: 1.5em;
 
-        @supports (-moz-appearance: none) { // It is Firefox.
-            margin-top: -2px;
-            margin-right: 0;
-        }
-
-        @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) { // It is IE.
-            margin-top: -9px;
-        }
+    &::-webkit-search-cancel-button {
+        -webkit-appearance: none;
     }
+}
 
-    &::ng-deep {
-        &::-webkit-search-cancel-button {
-            -webkit-appearance: none;
-        }
-        &::-ms-clear {
-            display: none;
-            width: 0;
-            height: 0;
-        }
-    }
+button {
+    position: absolute;
+    right: 0;
+    padding: 0.3em;
+    border: none;
+    background-color: transparent;
+    visibility: hidden;
+}
+
+:host:has(input:not(:placeholder-shown)):is(:hover, :focus-within) button {
+    visibility: visible;
 }

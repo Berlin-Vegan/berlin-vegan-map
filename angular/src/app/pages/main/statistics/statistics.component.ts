@@ -1,16 +1,15 @@
-import { Component, Inject, Input } from "@angular/core";
+import { Component, inject, input } from "@angular/core";
 
 import { I18N } from "../../../i18n-provider";
 
 @Component({
     selector: "app-statistics",
     templateUrl: "./statistics.component.html",
-    styleUrls: ["./statistics.component.scss"],
+    styleUrl: "./statistics.component.scss"
 })
 export class StatisticsComponent {
+    readonly i18n = inject(I18N);
 
-    constructor(@Inject(I18N) readonly i18n: any) { }
-
-    @Input() allLocationsCount: number;
-    @Input() filteredLocationsCount: number;
+    readonly allLocationsCount = input.required<number>();
+    readonly filteredLocationsCount = input.required<number>();
 }

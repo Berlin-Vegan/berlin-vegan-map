@@ -1,10 +1,8 @@
-// Keep these in sync with configuartion.service.ts!
-
 $bv-green: rgb(100, 141, 36);
 $bright-green: rgb(130, 175, 55);
 $very-bright-green: rgb(210, 255, 155);
 $side-padding: 6px;
-$min-width-1: "all and (min-width: 568px)";
+$min-width-1: "all and (min-width: 568px)"; // Keep this in sync with configuration.service.ts!
 $min-width-2: "all and (min-width: 655px)";
 $min-width-3: "all and (min-width: 740px)";
 $min-width-4: "all and (min-width: 1080px)";
