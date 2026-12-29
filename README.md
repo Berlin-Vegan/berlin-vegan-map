@@ -29,13 +29,21 @@ npm start
 
 In case your default browser does not open the app automatically, navigate to <http://localhost:4200/>.
 
+## Test
+
+```bash
+npm test
+```
+
+The unit tests (`*.spec.ts`) run with [Vitest](https://vitest.dev/). To rerun them on changes, use `npm run ng test`.
+
 ## Build
 
 ```bash
 npm run build
 ```
 
-Alternatively (including lint):
+Alternatively (including lint and tests):
 
 ```bash
 npm run verify

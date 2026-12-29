@@ -8,7 +8,8 @@
     "build": "node write-version-info.ts && ng build",
     "serve-build": "open-cli http://localhost:8000/ && cd ./dist && ws --spa index.html",
     "lint": "ng lint",
-    "verify": "npm run lint && npm run build",
+    "test": "ng test --no-watch",
+    "verify": "npm run lint && npm test && npm run build",
     "postinstall": "node write-version-info.ts",
     "lighthouse": "lighthouse --config-path=lighthouse.config.mjs --output-path=lighthouse-report.html"
   },
@@ -41,11 +42,13 @@
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "git-describe": "^4.1.1",
+    "jsdom": "^31.3.0",
     "lighthouse": "^13.9.1",
     "local-web-server": "^5.4.2",
     "open-cli": "^9.0.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"

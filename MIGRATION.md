@@ -7,7 +7,7 @@
 * The app runs without `zone.js`. State that changes outside of template event handlers (timers, promises,
   Google Maps callbacks) must be a signal, otherwise the view does not update.
 * Templates are checked with `strictTemplates`.
-* ESLint replaces TSLint. Karma and Jasmine are gone, because there were no tests.
+* ESLint replaces TSLint. Vitest replaces Karma and Jasmine.
 * TypeScript stays on 6.0, because Angular 22 does not support TypeScript 7.
 
 ## Replaced dependencies
