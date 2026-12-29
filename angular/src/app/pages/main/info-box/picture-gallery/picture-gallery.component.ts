@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, linkedSignal } from "@angular/core";
+import { afterRenderEffect, Component, DestroyRef, ElementRef, inject, input, linkedSignal, viewChild } from "@angular/core";
 import type PhotoSwipe from "photoswipe";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 
@@ -15,6 +15,7 @@ export class PictureGalleryComponent {
 
     readonly pictures = input.required<Picture[]>();
     protected readonly index = linkedSignal({ source: this.pictures, computation: () => 0 });
+    private readonly thumbnails = viewChild<ElementRef<HTMLElement>>("thumbnails");
 
     private readonly lightbox = new PhotoSwipeLightbox({
         pswpModule: () => import("photoswipe"),
@@ -28,6 +29,10 @@ export class PictureGalleryComponent {
     });
 
     constructor() {
+        afterRenderEffect(() => {
+            this.pictures(); // The index may stay the same when the pictures change.
+            this.showThumbnail(this.index());
+        });
         this.lightbox.on("change", () => this.index.set(this.lightbox.pswp!.currIndex));
         this.lightbox.on("uiRegister", () => this.registerDownloadButton(this.lightbox.pswp!));
         // The full view is attached to the body, so it would outlive this component.
@@ -39,6 +44,22 @@ export class PictureGalleryComponent {
             this.index(),
             this.pictures().map(it => ({ src: it.url, width: it.width, height: it.height }))
         );
+    }
+
+    /** Scrolls only the thumbnails. scrollIntoView() could also scroll the info box. */
+    private showThumbnail(index: number) {
+        const container = this.thumbnails()?.nativeElement;
+        const thumbnail = container?.children[index];
+        if (!container || !thumbnail) {
+            return;
+        }
+        const { left, right } = container.getBoundingClientRect();
+        const thumbnailRect = thumbnail.getBoundingClientRect();
+        if (thumbnailRect.left < left) {
+            container.scrollLeft += thumbnailRect.left - left;
+        } else if (thumbnailRect.right > right) {
+            container.scrollLeft += thumbnailRect.right - right;
+        }
     }
 
     private registerDownloadButton(photoSwipe: PhotoSwipe) {

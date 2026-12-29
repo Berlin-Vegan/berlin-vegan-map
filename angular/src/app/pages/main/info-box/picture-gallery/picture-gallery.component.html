@@ -17,7 +17,7 @@
     }
 </div>
 @if (count > 1) {
-    <div class="thumbnails">
+    <div #thumbnails class="thumbnails">
         @for (picture of pictures(); track picture.url) {
             <button type="button" class="picture"
                 [class.active]="$index === index()"
